@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-07T09:29:51+00:00",
+  "date_range": [
+    "2023-12-01",
+    "2026-12-04"
+  ],
+  "raw_records": 2355,
+  "relevant_records": 2155,
+  "excluded_by_reason": {
+    "service/maintenance": 122,
+    "reagent/consumable": 78
+  },
+  "by_type": {
+    "中标/成交": 696,
+    "招标公告": 835,
+    "合同": 376,
+    "终止/废标": 29,
+    "更正": 219
+  },
+  "awards_unique": 632,
+  "award_coverage": {
+    "winner": {
+      "n": 601,
+      "pct": 95.1
+    },
+    "award_amount": {
+      "n": 583,
+      "pct": 92.2
+    },
+    "brand": {
+      "n": 369,
+      "pct": 58.4
+    },
+    "series": {
+      "n": 318,
+      "pct": 50.3
+    },
+    "device_type": {
+      "n": 351,
+      "pct": 55.5
+    },
+    "usage": {
+      "n": 602,
+      "pct": 95.3
+    },
+    "buyer": {
+      "n": 624,
+      "pct": 98.7
+    },
+    "budget": {
+      "n": 393,
+      "pct": 62.2
+    }
+  },
+  "sources": {
+    "ggzy": "全国公共资源交易平台 www.ggzy.gov.cn"
+  }
+}

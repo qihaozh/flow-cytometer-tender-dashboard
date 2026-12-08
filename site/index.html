@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>流式细胞仪招投标情报 · Flow Cytometry Tender Intelligence</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=20261207">
+  <script src="vendor/echarts.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">FC</div>
+      <div>
+        <div class="brand-name">FlowTender</div>
+        <div class="brand-sub">流式细胞仪招投标情报</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">导航</div>
+      <a href="#dashboard" data-page="dashboard" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z"/></svg>
+        <span>1 · 数据看板</span>
+      </a>
+      <a href="#details" data-page="details" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zM3 11h18v2H3zM3 17h18v2H3z"/></svg>
+        <span>2 · 明细</span>
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-meta" id="updated"></div>
+      <div class="side-meta">来源：全国公共资源交易平台<br>ggzy.gov.cn · 每周更新</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="crumb" id="crumb">数据看板</div>
+        <h1 id="page-title">中国流式细胞仪招投标 / 中标概览</h1>
+      </div>
+      <div class="scope" id="scope"></div>
+    </header>
+
+    <section class="filters">
+      <label>公告类型<select id="f-type"></select></label>
+      <div class="date-filter">
+        <label for="f-from">开始日期</label>
+        <div class="date-control">
+          <input type="text" id="f-from" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="date-error-from">
+          <button type="button" class="date-trigger" aria-label="打开开始日期日历" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar-from">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+          </button>
+          <div class="date-calendar" id="calendar-from" role="dialog" aria-label="开始日期日历" hidden></div>
+        </div>
+        <span class="date-error" id="date-error-from" role="alert"></span>
+      </div>
+      <div class="date-filter">
+        <label for="f-to">结束日期</label>
+        <div class="date-control">
+          <input type="text" id="f-to" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="date-error-to">
+          <button type="button" class="date-trigger" aria-label="打开结束日期日历" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar-to">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+          </button>
+          <div class="date-calendar" id="calendar-to" role="dialog" aria-label="结束日期日历" hidden></div>
+        </div>
+        <span class="date-error" id="date-error-to" role="alert"></span>
+      </div>
+      <label>大区<select id="f-region"></select></label>
+      <label>省份<select id="f-province"></select></label>
+      <label>金额档<select id="f-tier"></select></label>
+      <label>品牌<select id="f-brand"></select></label>
+      <label>型号系列<select id="f-series"></select></label>
+      <label>设备类型<select id="f-devtype"></select></label>
+      <label>用途（推断）<select id="f-usage"></select></label>
+      <label class="chk"><input type="checkbox" id="f-dup"><span>含跨平台重复公告</span></label>
+      <button id="f-reset" class="btn ghost">重置筛选</button>
+    </section>
+
+    <section class="page" id="page-dashboard">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid">
+        <div class="card" data-chart="c-region"><div class="card-head"><div><h3>按大区</h3><p>公告数与中标金额 · 点击筛选</p></div></div><div class="chart" id="c-region"></div></div>
+        <div class="card" data-chart="c-province"><div class="card-head"><div><h3>按省份</h3><p>公告数与中标金额 · 点击筛选</p></div></div><div class="chart" id="c-province"></div></div>
+        <div class="card" data-chart="c-tier"><div class="card-head"><div><h3>按金额档</h3><p>低 &lt;100万 · 中 100–300万 · 高 &gt;300万</p></div></div><div class="chart" id="c-tier"></div></div>
+        <div class="card" data-chart="c-trend"><div class="card-head"><div><h3>时间趋势</h3><p>月度公告数与中标金额</p></div></div><div class="chart" id="c-trend"></div></div>
+        <div class="card" data-chart="c-brand"><div class="card-head"><div><h3>按品牌</h3><p>从公告标的信息提取 · 点击筛选</p></div></div><div class="chart" id="c-brand"></div></div>
+        <div class="card" data-chart="c-winner"><div class="card-head"><div><h3>中标单位 Top 15</h3><p>多为经销 / 代理商</p></div></div><div class="chart" id="c-winner"></div></div>
+        <div class="card span2" data-chart="c-brand-region"><div class="card-head"><div><h3>品牌 × 大区</h3><p>各品牌在各大区的公告数</p></div></div><div class="chart" id="c-brand-region"></div></div>
+        <div class="card" data-chart="c-buyer"><div class="card-head"><div><h3>采购单位 Top 15</h3><p>按公告数</p></div></div><div class="chart" id="c-buyer"></div></div>
+        <div class="card" data-chart="c-devtype"><div class="card-head"><div><h3>设备类型</h3><p>光谱 / 传统 / 质谱流式 · 点击筛选</p></div></div><div class="chart" id="c-devtype"></div></div>
+        <div class="card" data-chart="c-series"><div class="card-head"><div><h3>品牌型号系列 Top 15</h3><p>型号归一到系列 · 点击筛选</p></div></div><div class="chart" id="c-series"></div></div>
+        <div class="card" data-chart="c-usage"><div class="card-head"><div><h3>设备用途（推断）</h3><p>临床 CLC / 科研 RUO · 按推断依据分色 · 点击筛选</p></div></div><div class="chart" id="c-usage"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-details" hidden>
+      <div class="card table-card">
+        <div class="table-head">
+          <div><h3>公告明细</h3><p id="t-count"></p></div>
+          <button id="dl-csv" class="btn primary">导出 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl">
+            <thead><tr>
+              <th data-k="publish_date">发布日期</th>
+              <th data-k="notice_type">类型</th>
+              <th data-k="title">项目名称</th>
+              <th data-k="buyer">采购单位</th>
+              <th data-k="province">地区</th>
+              <th data-k="winners">中标单位</th>
+              <th data-k="award_amount" class="num">中标金额(万元)</th>
+              <th data-k="amount_tier">金额档</th>
+              <th data-k="brands">品牌 / 型号系列</th>
+              <th data-k="device_types">设备类型 / 用途</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </section>
+
+    <footer>
+      中标金额、品牌/型号均由程序从各条公告自身正文自动提取（品牌不会从同项目的其他公告带入），可能存在遗漏或误差，请以“原文”链接为准。
+      多包项目若无法定位流式细胞仪所在包，则金额为各包合计（标注“多包合计”）。
+      <span id="meta-note"></span>
+    </footer>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button class="icon-btn" id="modal-close" title="关闭 (Esc)" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-chart" id="modal-chart"></div>
+  </div>
+</div>
+<template id="date-calendar-template">
+  <div class="calendar-header">
+    <select class="calendar-year" aria-label="年份"></select>
+    <div class="calendar-month">
+      <button type="button" class="icon-btn calendar-prev" aria-label="上个月">‹</button>
+      <span class="calendar-month-label" aria-live="polite"></span>
+      <button type="button" class="icon-btn calendar-next" aria-label="下个月">›</button>
+    </div>
+  </div>
+  <div class="calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+  <div class="calendar-days" role="group" aria-label="日期，使用方向键移动，回车确认"></div>
+</template>
+<script src="calendar.js?v=20261207"></script>
+<script src="app.js?v=20261207"></script>
+</body>
+</html>

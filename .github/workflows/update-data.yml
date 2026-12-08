@@ -1,0 +1,49 @@
+name: Weekly data update
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"   # every Monday 01:00 UTC (09:00 Beijing)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Re-scan announcements published in the last N days"
+        default: "45"
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # GitHub-hosted runners can reach ggzy.gov.cn (verified). If the site ever starts
+    # blocking overseas IPs, register a self-hosted runner in mainland China and set the
+    # repository variable SCRAPER_RUNNER=self-hosted (see README).
+    runs-on: ${{ vars.SCRAPER_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Scrape (incremental) and rebuild dashboard data
+        run: python -m scraper update --days "${{ inputs.days || '45' }}"
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "data: weekly update $(date -u +%Y-%m-%d)"
+          git push
+
+  deploy:
+    needs: update
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
